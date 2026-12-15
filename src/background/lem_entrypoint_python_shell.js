@@ -157,8 +157,14 @@ module.exports = {
       });
 
     // Attach runtime handlers (stdout/stderr, process errors)
-    worker.on('message', (event) => ipcRenderer.send('loggable-event-from-worker', {...event, time: new Date()}));
-    worker.on('stderr', (event) => ipcRenderer.send('loggable-event-from-worker', {...event, time: new Date()}));
+    worker.on('message', (event) =>
+      ipcRenderer.send('loggable-event-from-worker', parseLogEvent(event, 'INFO'))
+    );
+
+    worker.on('stderr', (event) =>
+      ipcRenderer.send('loggable-event-from-worker', parseLogEvent(event, 'ERROR'))
+    );
+
     worker.on('error', (error) => ipcRenderer.send('process-error-from-worker', error));
 
     // Attach end handler
